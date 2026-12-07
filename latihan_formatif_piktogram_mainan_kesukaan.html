@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Latihan Formatif: Piktogram Mainan Kesukaan</title>
+  <!-- Memuat Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Memuat Google Fonts: Fredoka untuk judul ceria & Inter untuk keterbacaan -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Konfigurasi font utama dan font ceria */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f0fdf4;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Latar belakang pola titik lembut ramah anak */
+    .bg-playful-grid {
+      background-color: #f0fdf4;
+      background-image:
+        radial-gradient(#86efac 1.5px, transparent 1.5px),
+        radial-gradient(#fde047 1.5px, #f0fdf4 1.5px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+    }
+
+    /* Animasi muncul halus untuk kartu dan pembahasan */
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-pop-in {
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Animasi denyut lingkaran piktogram saat disentuh/diaktifkan */
+    @keyframes tokenBounce {
+      0%, 100% {
+        transform: translateY(0) scale(1);
+      }
+      50% {
+        transform: translateY(-6px) scale(1.12);
+      }
+    }
+
+    .token-circle {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+
+    .token-circle:hover,
+    .token-circle:focus-visible {
+      animation: tokenBounce 0.45s ease;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16);
+    }
+
+    /* Animasi konfeti jatuh */
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(-12vh) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    .confetti-piece {
+      position: fixed;
+      top: -12vh;
+      z-index: 50;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+
+    /* Gaya tombol taktil ramah anak */
+    .btn-tactile {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+    }
+    .btn-tactile:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+  </style>
+</head>
+<body class="bg-playful-grid min-h-screen text-slate-800 flex flex-col">
+
+  <!-- Wadah konfeti saat kuis selesai -->
+  <div id="confetti-container" aria-hidden="true"></div>
+
+  <!-- Header Utama Aplikasi -->
+  <header class="w-full bg-white/95 backdrop-blur border-b-4 border-emerald-500 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Logo Ikon Piktogram SVG -->
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-green-600 flex items-center justify-center text-white shadow-md shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+            G. Latihan Formatif
+          </span>
+          <h1 class="font-display text-base sm:text-xl font-bold text-emerald-950 truncate">
+            Piktogram Mainan Kesukaan
+          </h1>
+        </div>
+      </div>
+
+      <!-- Tombol Kontrol Suara & Kembali ke Beranda -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="sound-toggle-btn"
+          type="button"
+          onclick="toggleSound()"
+          aria-pressed="true"
+          aria-label="Aktifkan atau matikan efek suara"
+          class="btn-tactile flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-2 border-emerald-200 font-semibold text-xs sm:text-sm cursor-pointer"
+        >
+          <span id="sound-icon" aria-hidden="true">🔊</span>
+          <span id="sound-label" class="hidden sm:inline">Suara: Nyala</span>
+        </button>
+
+        <button
+          id="home-btn"
+          type="button"
+          onclick="showWelcomeScreen()"
+          title="Kembali ke layar pembuka"
+          class="btn-tactile hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border-2 border-amber-200 font-semibold text-xs sm:text-sm cursor-pointer"
+        >
+          <span aria-hidden="true">🏠</span>
+          <span class="hidden sm:inline">Awal</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== 1. LAYAR PEMBUKA ==================== -->
+    <section id="welcome-screen" class="animate-pop-in space-y-6">
+      <div class="bg-white rounded-3xl border-4 border-emerald-500 shadow-xl p-6 sm:p-8 text-center relative overflow-hidden">
+        <!-- Hiasan sudut ceria -->
+        <div class="absolute -top-8 -right-8 w-28 h-28 rounded-full bg-amber-200/60 pointer-events-none" aria-hidden="true"></div>
+        <div class="absolute -bottom-8 -left-8 w-28 h-28 rounded-full bg-emerald-200/60 pointer-events-none" aria-hidden="true"></div>
+
+        <div class="relative z-10 max-w-2xl mx-auto space-y-4">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100 text-amber-900 font-semibold text-sm border border-amber-300">
+            <span>🌟</span>
+            <span>Belajar Membaca Piktogram dengan Seru!</span>
+          </div>
+
+          <h2 class="font-display text-2xl sm:text-4xl font-bold text-emerald-950 leading-tight">
+            Ayo Kerjakan Latihan Formatif Piktogram Mainan Kesukaan!
+          </h2>
+
+          <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+            Perhatikan gambar lingkaran berwarna pada piktogram, lalu jawab <strong>3 soal pilihan ganda</strong>. Setiap jawaban akan langsung diberi umpan balik dan pembahasan!
+          </p>
+
+          <!-- Pratinjau Piktogram di Layar Pembuka -->
+          <div id="welcome-pictogram-box" class="mt-6 text-left"></div>
+
+          <!-- Tombol Mulai Kuis -->
+          <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button
+              type="button"
+              onclick="startQuiz()"
+              class="btn-tactile w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-display font-bold text-lg sm:text-xl shadow-[0_5px_0_#047857] cursor-pointer flex items-center justify-center gap-2"
+            >
+              <span>Mulai Kuis Sekarang</span>
+              <span aria-hidden="true">🚀</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. LAYAR KUIS ==================== -->
+    <section id="quiz-screen" class="hidden space-y-5">
+      <!-- Bar Indikator Progres Soal & Skor -->
+      <div class="bg-white rounded-2xl border-2 border-emerald-200 shadow-sm p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div class="flex items-center gap-2.5">
+            <span id="question-counter" class="font-display font-bold text-emerald-900 text-base sm:text-lg">
+              Soal 1 dari 3
+            </span>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+              Pilihan Ganda
+            </span>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div class="px-3.5 py-1.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-950 font-bold text-sm flex items-center gap-1.5">
+              <span aria-hidden="true">⭐</span>
+              <span>Skor: <span id="live-score">0</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bilah Progres -->
+        <div class="w-full h-3.5 bg-emerald-100 rounded-full overflow-hidden p-0.5" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="33" id="progress-bar-container">
+          <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-emerald-500 via-green-500 to-lime-500 rounded-full transition-all duration-500 ease-out" style="width: 33.33%;"></div>
+        </div>
+      </div>
+
+      <!-- Kartu Piktogram Interaktif (Selalu Tampil di Setiap Soal) -->
+      <div id="quiz-pictogram-box"></div>
+
+      <!-- Kartu Pertanyaan & Pilihan Jawaban -->
+      <div id="question-card" class="bg-white rounded-3xl border-4 border-emerald-500 shadow-lg p-5 sm:p-7 animate-pop-in">
+        <div class="flex items-start gap-3 mb-5">
+          <span id="question-badge" class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-display font-bold text-lg flex items-center justify-center shrink-0 mt-0.5">
+            1
+          </span>
+          <h2 id="question-text" class="font-display text-lg sm:text-2xl font-bold text-slate-900 leading-snug">
+            Mainan apa yang paling banyak disukai?
+          </h2>
+        </div>
+
+        <!-- Daftar Opsi Pilihan Ganda -->
+        <div id="options-list" class="grid grid-cols-1 gap-3" role="radiogroup" aria-labelledby="question-text"></div>
+
+        <!-- Kotak Umpan Balik Instan + Kunci & Pembahasan -->
+        <div id="feedback-panel" class="hidden mt-6 rounded-2xl border-2 p-4 sm:p-5 animate-pop-in" role="status" aria-live="polite">
+          <div class="flex items-center gap-2.5 mb-2">
+            <span id="feedback-icon" class="text-2xl" aria-hidden="true">✅</span>
+            <h3 id="feedback-title" class="font-display text-lg sm:text-xl font-bold"></h3>
+          </div>
+
+          <div class="bg-white/90 rounded-xl p-3.5 sm:p-4 border border-black/10 space-y-1.5">
+            <p class="text-xs sm:text-sm font-bold uppercase tracking-wide text-slate-500">
+              Kunci &amp; Pembahasan
+            </p>
+            <p id="feedback-key" class="font-bold text-emerald-900 text-sm sm:text-base"></p>
+            <p id="feedback-explanation" class="text-slate-700 text-sm sm:text-base leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Tombol Navigasi Bawah -->
+        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+          <p id="helper-hint" class="text-xs sm:text-sm text-slate-500 font-medium">
+            Pilih salah satu jawaban A, B, atau C.
+          </p>
+
+          <button
+            id="next-btn"
+            type="button"
+            onclick="handleNextAction()"
+            disabled
+            class="btn-tactile ml-auto px-6 py-3.5 rounded-2xl bg-slate-200 text-slate-400 font-display font-bold text-base sm:text-lg cursor-not-allowed flex items-center gap-2"
+          >
+            <span id="next-btn-text">Soal Berikutnya</span>
+            <span id="next-btn-icon" aria-hidden="true">➡️</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. LAYAR RINGKASAN HASIL ==================== -->
+    <section id="result-screen" class="hidden space-y-6 animate-pop-in">
+      <!-- Kartu Skor Utama -->
+      <div class="bg-white rounded-3xl border-4 border-emerald-500 shadow-xl p-6 sm:p-8 text-center">
+        <div id="result-trophy" class="text-5xl sm:text-6xl mb-3" aria-hidden="true">🏆</div>
+        <span class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 mb-2">
+          Hasil Latihan Formatif
+        </span>
+        <h2 id="result-encouragement" class="font-display text-2xl sm:text-3xl font-bold text-emerald-950">
+          Luar Biasa! Kamu Hebat!
+        </h2>
+        <p id="result-submessage" class="text-slate-600 mt-1.5 text-sm sm:text-base"></p>
+
+        <!-- Ringkasan Angka Skor & Persentase -->
+        <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto">
+          <div class="rounded-2xl bg-emerald-50 border-2 border-emerald-200 p-4">
+            <div class="text-xs font-bold uppercase text-emerald-700">Total Skor</div>
+            <div id="final-score-text" class="font-display text-2xl sm:text-3xl font-bold text-emerald-950 mt-1">
+              3 / 3
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-amber-50 border-2 border-amber-200 p-4">
+            <div class="text-xs font-bold uppercase text-amber-700">Persentase</div>
+            <div id="final-percentage-text" class="font-display text-2xl sm:text-3xl font-bold text-amber-900 mt-1">
+              100%
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-sky-50 border-2 border-sky-200 p-4">
+            <div class="text-xs font-bold uppercase text-sky-700">Jawaban Benar</div>
+            <div id="final-correct-count" class="font-display text-2xl sm:text-3xl font-bold text-sky-900 mt-1">
+              3 Soal
+            </div>
+          </div>
+        </div>
+
+        <!-- Tombol Ulangi Kuis -->
+        <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button
+            type="button"
+            onclick="restartQuiz()"
+            class="btn-tactile w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-display font-bold text-base sm:text-lg shadow-[0_4px_0_#047857] cursor-pointer flex items-center justify-center gap-2"
+          >
+            <span aria-hidden="true">🔄</span>
+            <span>Ulangi Kuis</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="showWelcomeScreen()"
+            class="btn-tactile w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-white hover:bg-emerald-50 text-emerald-800 border-2 border-emerald-300 font-display font-bold text-base sm:text-lg cursor-pointer flex items-center justify-center gap-2"
+          >
+            <span aria-hidden="true">🏠</span>
+            <span>Kembali ke Awal</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Rekap Jawaban & Pembahasan Lengkap -->
+      <div class="bg-white rounded-3xl border-2 border-emerald-200 shadow-md p-5 sm:p-7 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h3 class="font-display text-xl sm:text-2xl font-bold text-emerald-950 flex items-center gap-2">
+            <span aria-hidden="true">📋</span>
+            <span>Rekap Jawaban &amp; Pembahasan</span>
+          </h3>
+          <span class="text-xs font-semibold text-slate-500">3 Soal</span>
+        </div>
+
+        <div id="review-list" class="space-y-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer Ringkas -->
+  <footer class="w-full py-4 px-4 text-center text-xs text-emerald-900/70 font-medium">
+    Latihan Formatif Piktogram Mainan Kesukaan • Klik atau sentuh lingkaran piktogram untuk melihat jumlah anak!
+  </footer>
+
+  <!-- Modal / Pesan Peringatan Non-Alert (jika dibutuhkan di masa depan) -->
+  <div id="toast-message" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-sm font-semibold px-5 py-3 rounded-2xl shadow-xl"></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. DATA PIKTOGRAM & BANK SOAL LATIHAN FORMATIF
+     * =========================================================================
+     */
+    const PICTOGRAM_DATA = [
+      {
+        id: 'boneka',
+        label: 'Boneka',
+        count: 4,
+        colorHex: '#ef4444', // Merah
+        ringClass: 'ring-red-200',
+        badgeBg: 'bg-red-100 text-red-800 border-red-200',
+        emoji: '🧸'
+      },
+      {
+        id: 'mobil',
+        label: 'Mobil-mobilan',
+        count: 6,
+        colorHex: '#f97316', // Oranye
+        ringClass: 'ring-orange-200',
+        badgeBg: 'bg-orange-100 text-orange-800 border-orange-200',
+        emoji: '🚗'
+      },
+      {
+        id: 'bola',
+        label: 'Bola',
+        count: 5,
+        colorHex: '#2563eb', // Biru
+        ringClass: 'ring-blue-200',
+        badgeBg: 'bg-blue-100 text-blue-800 border-blue-200',
+        emoji: '⚽'
+      },
+      {
+        id: 'balok',
+        label: 'Balok',
+        count: 3,
+        colorHex: '#16a34a', // Hijau
+        ringClass: 'ring-green-200',
+        badgeBg: 'bg-green-100 text-green-800 border-green-200',
+        emoji: '🧱'
+      }
+    ];
+
+    const QUESTIONS = [
+      {
+        id: 1,
+        question: 'Mainan apa yang paling banyak disukai?',
+        options: [
+          { key: 'A', text: 'Boneka' },
+          { key: 'B', text: 'Mobil-mobilan' },
+          { key: 'C', text: 'Bola' }
+        ],
+        correctKey: 'B',
+        correctLabel: 'B. Mobil-mobilan',
+        explanation: 'Gambar mobil-mobilan paling banyak, yaitu 6.'
+      },
+      {
+        id: 2,
+        question: 'Lihat piktogram pada soal nomor 1. Berapa anak yang suka bola?',
+        options: [
+          { key: 'A', text: '4' },
+          { key: 'B', text: '5' },
+          { key: 'C', text: '6' }
+        ],
+        correctKey: 'B',
+        correctLabel: 'B. 5',
+        explanation: 'Ada 5 gambar bola, jadi 5 anak.'
+      },
+      {
+        id: 3,
+        question: 'Lihat piktogram pada soal nomor 1. Mana yang lebih banyak, boneka atau bola?',
+        options: [
+          { key: 'A', text: 'Boneka' },
+          { key: 'B', text: 'Bola' },
+          { key: 'C', text: 'Sama banyak' }
+        ],
+        correctKey: 'B',
+        correctLabel: 'B. Bola',
+        explanation: 'Bola ada 5, boneka ada 4. Jadi bola lebih banyak.'
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 2. STATE APLIKASI & EFEK SUARA (WEB AUDIO API)
+     * =========================================================================
+     */
+    const state = {
+      currentQuestionIndex: 0,
+      score: 0,
+      soundEnabled: true,
+      userAnswers: [], // Menyimpan riwayat jawaban tiap soal
+      activePictogramInfo: 'Arahkan atau klik lingkaran warna untuk melihat jumlah anak!'
+    };
+
+    let audioCtx = null;
+
+    /**
+     * Membuat atau mengambil AudioContext secara aman saat interaksi pengguna.
+     */
+    function getAudioContext() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    /**
+     * Memainkan nada pendek menggunakan Web Audio API.
+     */
+    function playTone(freq, duration = 0.16, type = 'sine', delay = 0, gainVal = 0.14) {
+      if (!state.soundEnabled) return;
+      const ctx = getAudioContext();
+      if (!ctx) return;
+
+      try {
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (err) {
+        // Abaikan jika browser membatasi audio
+      }
+    }
+
+    function playCorrectSound() {
+      // Melodi naik ceria (C5 -> E5 -> G5)
+      playTone(523.25, 0.14, 'triangle', 0, 0.16);
+      playTone(659.25, 0.14, 'triangle', 0.11, 0.16);
+      playTone(783.99, 0.25, 'triangle', 0.22, 0.18);
+    }
+
+    function playWrongSound() {
+      // Nada lembut menurun (E4 -> C4)
+      playTone(329.63, 0.18, 'sine', 0, 0.13);
+      playTone(261.63, 0.24, 'sine', 0.15, 0.13);
+    }
+
+    function playClickSound() {
+      playTone(587.33, 0.08, 'sine', 0, 0.08);
+    }
+
+    function playFanfareSound() {
+      // Fanfare kelulusan kuis (C5 - E5 - G5 - C6)
+      playTone(523.25, 0.14, 'triangle', 0, 0.16);
+      playTone(659.25, 0.14, 'triangle', 0.12, 0.16);
+      playTone(783.99, 0.14, 'triangle', 0.24, 0.16);
+      playTone(1046.50, 0.35, 'triangle', 0.36, 0.19);
+    }
+
+    /**
+     * Mengubah status efek suara aktif/nonaktif.
+     */
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      const btn = document.getElementById('sound-toggle-btn');
+      const icon = document.getElementById('sound-icon');
+      const label = document.getElementById('sound-label');
+
+      btn.setAttribute('aria-pressed', String(state.soundEnabled));
+      if (state.soundEnabled) {
+        icon.textContent = '🔊';
+        label.textContent = 'Suara: Nyala';
+        playClickSound();
+      } else {
+        icon.textContent = '🔇';
+        label.textContent = 'Suara: Mati';
+      }
+    }
+
+    /**
+     * Menampilkan pesan singkat non-alert jika diperlukan.
+     */
+    function showToast(message) {
+      const toast = document.getElementById('toast-message');
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2500);
+    }
+
+    /**
+     * =========================================================================
+     * 3. RENDER PIKTOGRAM INTERAKTIF
+     * =========================================================================
+     */
+
+    /**
+     * Menghasilkan HTML piktogram visual berwarna yang interaktif.
+     * Setiap lingkaran dapat diarahkan (hover) atau diklik/difokuskan (tap/keyboard)
+     * untuk menampilkan informasi jumlah anak secara jelas.
+     */
+    function buildPictogramHTML(containerPrefix) {
+      const rowsHTML = PICTOGRAM_DATA.map((item) => {
+        let circlesHTML = '';
+        for (let i = 1; i <= item.count; i++) {
+          const infoText = `${item.label}: lingkaran ke-${i} dari ${item.count} (${item.count} anak)`;
+          circlesHTML += `
+            <button
+              type="button"
+              class="token-circle w-6 h-6 sm:w-7 sm:h-7 rounded-full ring-4 ${item.ringClass} flex items-center justify-center cursor-pointer focus:outline-none"
+              style="background-color: ${item.colorHex};"
+              title="${item.label} (${i}/${item.count}) — ${item.count} anak"
+              aria-label="${infoText}"
+              onmouseenter="updatePictogramBanner('${containerPrefix}', '${item.emoji} <strong>${item.label}</strong>: ${item.count} lingkaran = <strong>${item.count} anak</strong>')"
+              onclick="handleCircleClick('${containerPrefix}', '${item.emoji}', '${item.label}', ${i}, ${item.count})"
+              onfocus="updatePictogramBanner('${containerPrefix}', '${item.emoji} <strong>${item.label}</strong>: ${item.count} lingkaran = <strong>${item.count} anak</strong>')"
+            >
+              <span class="sr-only">${infoText}</span>
+            </button>
+          `;
+        }
+
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 py-2.5 px-3 sm:px-4 rounded-2xl bg-slate-50/90 hover:bg-emerald-50/70 border border-slate-200/80 transition-colors">
+            <div class="flex items-center justify-between sm:justify-start gap-2.5 sm:w-44 shrink-0">
+              <div class="flex items-center gap-2">
+                <span class="text-lg" aria-hidden="true">${item.emoji}</span>
+                <span class="font-bold text-slate-800 text-sm sm:text-base">${item.label}</span>
+              </div>
+              <!-- Badge jumlah anak agar mudah dibaca sekaligus interaktif -->
+              <button
+                type="button"
+                onclick="handleRowBadgeClick('${containerPrefix}', '${item.emoji}', '${item.label}', ${item.count})"
+                class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${item.badgeBg} cursor-pointer hover:brightness-95 transition"
+                title="Klik untuk melihat jumlah ${item.label}"
+              >
+                ${item.count} anak
+              </button>
+            </div>
+
+            <!-- Deretan lingkaran berwarna -->
+            <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 flex-1">
+              ${circlesHTML}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="bg-white rounded-3xl border-2 border-emerald-300 shadow-md p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-xl" aria-hidden="true">📊</span>
+              <h3 class="font-display text-base sm:text-xl font-bold text-emerald-950">
+                Piktogram Mainan Kesukaan
+              </h3>
+            </div>
+
+            <!-- Legenda: ● = 1 anak -->
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-950 text-xs sm:text-sm font-bold">
+              <span class="inline-block w-3.5 h-3.5 rounded-full bg-emerald-700" aria-hidden="true"></span>
+              <span>● = 1 anak</span>
+            </div>
+          </div>
+
+          <!-- Papan Info Interaktif Saat Lingkaran Disentuh / Diklik -->
+          <div
+            id="${containerPrefix}-info-banner"
+            role="status"
+            aria-live="polite"
+            class="mb-3.5 px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs sm:text-sm font-medium flex items-center gap-2"
+          >
+            <span aria-hidden="true">👆</span>
+            <span id="${containerPrefix}-info-text">${state.activePictogramInfo}</span>
+          </div>
+
+          <!-- Baris Piktogram -->
+          <div class="space-y-2.5">
+            ${rowsHTML}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Memperbarui teks banner info piktogram pada kontainer tertentu.
+     */
+    function updatePictogramBanner(prefix, htmlMessage) {
+      state.activePictogramInfo = htmlMessage;
+      const target = document.getElementById(`${prefix}-info-text`);
+      if (target) {
+        target.innerHTML = htmlMessage;
+      }
+    }
+
+    /**
+     * Menangani klik/sentuhan pada lingkaran piktogram.
+     */
+    function handleCircleClick(prefix, emoji, label, index, total) {
+      playTone(620 + index * 35, 0.09, 'sine', 0, 0.09);
+      updatePictogramBanner(
+        prefix,
+        `${emoji} <strong>${label}</strong>: lingkaran ke-${index} dari ${total} — Total <strong>${total} anak</strong> menyukai ${label.toLowerCase()}.`
+      );
+    }
+
+    /**
+     * Menangani klik badge jumlah pada baris piktogram.
+     */
+    function handleRowBadgeClick(prefix, emoji, label, total) {
+      playClickSound();
+      updatePictogramBanner(
+        prefix,
+        `${emoji} Ada <strong>${total} lingkaran</strong> ${label.toLowerCase()}, artinya <strong>${total} anak</strong> menyukai ${label.toLowerCase()}.`
+      );
+    }
+
+    /**
+     * =========================================================================
+     * 4. NAVIGASI LAYAR & LOGIKA KUIS
+     * =========================================================================
+     */
+
+    function showWelcomeScreen() {
+      playClickSound();
+      clearConfetti();
+      document.getElementById('welcome-screen').classList.remove('hidden');
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('home-btn').classList.add('hidden');
+      document.getElementById('home-btn').classList.remove('flex');
+
+      document.getElementById('welcome-pictogram-box').innerHTML = buildPictogramHTML('welcome-pic');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startQuiz() {
+      playClickSound();
+      clearConfetti();
+      state.currentQuestionIndex = 0;
+      state.score = 0;
+      state.userAnswers = [];
+
+      document.getElementById('welcome-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+      document.getElementById('home-btn').classList.remove('hidden');
+      document.getElementById('home-btn').classList.add('flex');
+
+      // Render piktogram interaktif di layar kuis
+      document.getElementById('quiz-pictogram-box').innerHTML = buildPictogramHTML('quiz-pic');
+
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function restartQuiz() {
+      startQuiz();
+    }
+
+    /**
+     * Merender soal aktif beserta pilihan jawaban dan mereset panel umpan balik.
+     */
+    function renderQuestion() {
+      const q = QUESTIONS[state.currentQuestionIndex];
+      const totalQuestions = QUESTIONS.length;
+      const questionNum = state.currentQuestionIndex + 1;
+
+      // Update indikator progres & skor
+      document.getElementById('question-counter').textContent = `Soal ${questionNum} dari ${totalQuestions}`;
+      document.getElementById('live-score').textContent = String(state.score);
+
+      const progressPct = Math.round((questionNum / totalQuestions) * 100);
+      const progressFill = document.getElementById('progress-bar-fill');
+      const progressContainer = document.getElementById('progress-bar-container');
+      progressFill.style.width = `${progressPct}%`;
+      progressContainer.setAttribute('aria-valuenow', String(progressPct));
+
+      // Animasi kartu soal
+      const card = document.getElementById('question-card');
+      card.classList.remove('animate-pop-in');
+      void card.offsetWidth; // Memicu reflow agar animasi terulang
+      card.classList.add('animate-pop-in');
+
+      // Isi teks soal
+      document.getElementById('question-badge').textContent = String(q.id);
+      document.getElementById('question-text').textContent = q.question;
+
+      // Render tombol pilihan ganda A, B, C
+      const optionsList = document.getElementById('options-list');
+      optionsList.innerHTML = q.options.map((opt) => `
+        <button
+          type="button"
+          data-option-key="${opt.key}"
+          onclick="selectAnswer('${opt.key}')"
+          class="option-btn btn-tactile w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-400 flex items-center justify-between gap-3 cursor-pointer transition"
+        >
+          <div class="flex items-center gap-3.5">
+            <span class="option-letter w-10 h-10 rounded-xl bg-white border-2 border-slate-300 font-display font-bold text-slate-800 flex items-center justify-center text-base shrink-0">
+              ${opt.key}
+            </span>
+            <span class="font-semibold text-slate-800 text-base sm:text-lg">${opt.text}</span>
+          </div>
+          <span class="option-status-icon text-xl hidden" aria-hidden="true"></span>
+        </button>
+      `).join('');
+
+      // Sembunyikan panel umpan balik & kunci/pembahasan
+      const feedbackPanel = document.getElementById('feedback-panel');
+      feedbackPanel.classList.add('hidden');
+
+      // Nonaktifkan tombol lanjut sampai siswa menjawab
+      const nextBtn = document.getElementById('next-btn');
+      const nextBtnText = document.getElementById('next-btn-text');
+      nextBtn.disabled = true;
+      nextBtn.className = 'btn-tactile ml-auto px-6 py-3.5 rounded-2xl bg-slate-200 text-slate-400 font-display font-bold text-base sm:text-lg cursor-not-allowed flex items-center gap-2';
+      nextBtnText.textContent = questionNum === totalQuestions ? 'Lihat Hasil' : 'Soal Berikutnya';
+
+      document.getElementById('helper-hint').textContent = 'Pilih salah satu jawaban A, B, atau C.';
+    }
+
+    /**
+     * Menangani pemilihan jawaban siswa dan memberikan umpan balik instan.
+     */
+    function selectAnswer(selectedKey) {
+      const q = QUESTIONS[state.currentQuestionIndex];
+      const allOptionBtns = document.querySelectorAll('.option-btn');
+
+      // Cegah menjawab ulang pada soal yang sama
+      const alreadyAnswered = Array.from(allOptionBtns).some((btn) => btn.disabled);
+      if (alreadyAnswered) return;
+
+      const isCorrect = selectedKey === q.correctKey;
+      const chosenOption = q.options.find((o) => o.key === selectedKey);
+
+      if (isCorrect) {
+        state.score += 1;
+        document.getElementById('live-score').textContent = String(state.score);
+        playCorrectSound();
+      } else {
+        playWrongSound();
+      }
+
+      // Simpan riwayat jawaban untuk layar rekap akhir
+      state.userAnswers.push({
+        questionId: q.id,
+        questionText: q.question,
+        selectedKey,
+        selectedText: chosenOption ? `${chosenOption.key}. ${chosenOption.text}` : selectedKey,
+        correctKey: q.correctKey,
+        correctLabel: q.correctLabel,
+        explanation: q.explanation,
+        isCorrect
+      });
+
+      // Warnai opsi: hijau untuk jawaban benar, merah untuk pilihan salah
+      allOptionBtns.forEach((btn) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:bg-emerald-50', 'hover:border-emerald-400', 'cursor-pointer');
+        btn.classList.add('cursor-default');
+
+        const key = btn.getAttribute('data-option-key');
+        const letterBadge = btn.querySelector('.option-letter');
+        const statusIcon = btn.querySelector('.option-status-icon');
+
+        if (key === q.correctKey) {
+          // Tandai jawaban benar dengan warna hijau
+          btn.className = 'option-btn w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 ring-2 ring-emerald-300 flex items-center justify-between gap-3 cursor-default transition';
+          letterBadge.className = 'option-letter w-10 h-10 rounded-xl bg-emerald-600 border-2 border-emerald-600 font-display font-bold text-white flex items-center justify-center text-base shrink-0';
+          statusIcon.textContent = '✅';
+          statusIcon.classList.remove('hidden');
+        } else if (key === selectedKey && !isCorrect) {
+          // Tandai jawaban salah yang dipilih siswa dengan warna merah
+          btn.className = 'option-btn w-full text-left p-4 rounded-2xl border-2 border-red-500 bg-red-50 ring-2 ring-red-200 flex items-center justify-between gap-3 cursor-default transition';
+          letterBadge.className = 'option-letter w-10 h-10 rounded-xl bg-red-600 border-2 border-red-600 font-display font-bold text-white flex items-center justify-center text-base shrink-0';
+          statusIcon.textContent = '❌';
+          statusIcon.classList.remove('hidden');
+        } else {
+          // Redupkan opsi lain yang tidak dipilih
+          btn.classList.add('opacity-65');
+        }
+      });
+
+      // Tampilkan kotak Umpan Balik + Kunci & Pembahasan
+      const feedbackPanel = document.getElementById('feedback-panel');
+      const feedbackIcon = document.getElementById('feedback-icon');
+      const feedbackTitle = document.getElementById('feedback-title');
+      const feedbackKey = document.getElementById('feedback-key');
+      const feedbackExplanation = document.getElementById('feedback-explanation');
+
+      feedbackPanel.classList.remove('hidden');
+      feedbackPanel.classList.remove('animate-pop-in');
+      void feedbackPanel.offsetWidth;
+      feedbackPanel.classList.add('animate-pop-in');
+
+      if (isCorrect) {
+        feedbackPanel.className = 'mt-6 rounded-2xl border-2 border-emerald-400 bg-emerald-50/90 p-4 sm:p-5 animate-pop-in';
+        feedbackIcon.textContent = '🎉';
+        feedbackTitle.className = 'font-display text-lg sm:text-xl font-bold text-emerald-900';
+        feedbackTitle.textContent = 'Hebat! Jawabanmu Benar!';
+      } else {
+        feedbackPanel.className = 'mt-6 rounded-2xl border-2 border-red-300 bg-red-50/90 p-4 sm:p-5 animate-pop-in';
+        feedbackIcon.textContent = '💡';
+        feedbackTitle.className = 'font-display text-lg sm:text-xl font-bold text-red-900';
+        feedbackTitle.textContent = 'Belum Tepat, Yuk Lihat Pembahasannya!';
+      }
+
+      feedbackKey.textContent = `Kunci: ${q.correctKey}.`;
+      feedbackExplanation.textContent = q.explanation;
+
+      // Aktifkan tombol 'Soal Berikutnya' atau 'Lihat Hasil'
+      const nextBtn = document.getElementById('next-btn');
+      const isLast = state.currentQuestionIndex === QUESTIONS.length - 1;
+      nextBtn.disabled = false;
+      nextBtn.className = 'btn-tactile ml-auto px-6 py-3.5 rounded-2xl bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-display font-bold text-base sm:text-lg shadow-[0_4px_0_#047857] cursor-pointer flex items-center gap-2';
+      document.getElementById('next-btn-text').textContent = isLast ? 'Lihat Hasil' : 'Soal Berikutnya';
+      document.getElementById('next-btn-icon').textContent = isLast ? '🏁' : '➡️';
+      document.getElementById('helper-hint').textContent = isLast
+        ? 'Semua soal sudah dijawab. Klik "Lihat Hasil"!'
+        : 'Klik "Soal Berikutnya" untuk melanjutkan.';
+    }
+
+    /**
+     * Melanjutkan ke soal berikutnya atau menampilkan layar hasil akhir.
+     */
+    function handleNextAction() {
+      playClickSound();
+      if (state.currentQuestionIndex < QUESTIONS.length - 1) {
+        state.currentQuestionIndex += 1;
+        renderQuestion();
+      } else {
+        showResultScreen();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 5. LAYAR RINGKASAN HASIL, REKAP & KONFETI
+     * =========================================================================
+     */
+
+    function showResultScreen() {
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+
+      const totalQuestions = QUESTIONS.length;
+      const score = state.score;
+      const percentage = Math.round((score / totalQuestions) * 100);
+
+      document.getElementById('final-score-text').textContent = `${score} / ${totalQuestions}`;
+      document.getElementById('final-percentage-text').textContent = `${percentage}%`;
+      document.getElementById('final-correct-count').textContent = `${score} Soal`;
+
+      const trophyEl = document.getElementById('result-trophy');
+      const encouragementEl = document.getElementById('result-encouragement');
+      const submessageEl = document.getElementById('result-submessage');
+
+      if (percentage === 100) {
+        trophyEl.textContent = '🏆';
+        encouragementEl.textContent = 'Luar Biasa! Nilai Sempurna!';
+        submessageEl.textContent = 'Kamu membaca piktogram dengan sangat teliti dan tepat. Terus pertahankan semangat belajarmu!';
+        playFanfareSound();
+        launchConfetti(42);
+      } else if (percentage >= 60) {
+        trophyEl.textContent = '🌟';
+        encouragementEl.textContent = 'Bagus Sekali! Kamu Sudah Hebat!';
+        submessageEl.textContent = 'Sebagian besar soal berhasil kamu jawab dengan benar. Periksa pembahasan di bawah agar makin mantap!';
+        playFanfareSound();
+        launchConfetti(24);
+      } else {
+        trophyEl.textContent = '🌱';
+        encouragementEl.textContent = 'Tetap Semangat! Ayo Coba Lagi!';
+        submessageEl.textContent = 'Setiap latihan membuat kita makin pintar. Baca pembahasan di bawah lalu coba ulangi kuisnya ya!';
+        playClickSound();
+      }
+
+      // Render rekap jawaban beserta kunci & pembahasan
+      const reviewList = document.getElementById('review-list');
+      reviewList.innerHTML = state.userAnswers.map((item) => {
+        const cardBorder = item.isCorrect
+          ? 'border-emerald-300 bg-emerald-50/50'
+          : 'border-red-300 bg-red-50/50';
+        const statusBadge = item.isCorrect
+          ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">✅ Benar</span>'
+          : '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-300">❌ Kurang Tepat</span>';
+
+        return `
+          <article class="rounded-2xl border-2 ${cardBorder} p-4 sm:p-5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-display font-bold text-slate-900 text-base sm:text-lg">
+                Soal ${item.questionId}: ${item.questionText}
+              </span>
+              ${statusBadge}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+              <div class="bg-white/90 rounded-xl px-3 py-2 border border-slate-200/80">
+                <span class="text-slate-500 font-medium">Jawabanmu:</span>
+                <strong class="${item.isCorrect ? 'text-emerald-700' : 'text-red-700'} ml-1">${item.selectedText}</strong>
+              </div>
+              <div class="bg-white/90 rounded-xl px-3 py-2 border border-slate-200/80">
+                <span class="text-slate-500 font-medium">Kunci Jawaban:</span>
+                <strong class="text-emerald-800 ml-1">${item.correctKey}.</strong>
+              </div>
+            </div>
+
+            <div class="bg-white/95 rounded-xl px-3.5 py-2.5 border border-emerald-200/80 text-sm text-slate-700">
+              <span class="font-bold text-emerald-900">Pembahasan:</span> ${item.explanation}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * Membuat efek konfeti ringan saat menyelesaikan kuis dengan baik.
+     */
+    function launchConfetti(count = 30) {
+      const container = document.getElementById('confetti-container');
+      container.innerHTML = '';
+
+      const colors = ['#10b981', '#f59e0b', '#3b82f6', '#ef4444', '#a855f7', '#84cc16'];
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece rounded-sm';
+        const size = 8 + Math.random() * 8;
+        piece.style.width = `${size}px`;
+        piece.style.height = `${size * 0.7}px`;
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDuration = `${2.2 + Math.random() * 1.8}s`;
+        piece.style.animationDelay = `${Math.random() * 0.6}s`;
+        container.appendChild(piece);
+      }
+
+      setTimeout(() => {
+        clearConfetti();
+      }, 4500);
+    }
+
+    function clearConfetti() {
+      const container = document.getElementById('confetti-container');
+      if (container) container.innerHTML = '';
+    }
+
+    /**
+     * =========================================================================
+     * 6. INISIALISASI SAAT HALAMAN DIMUAT
+     * =========================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        document.getElementById('welcome-pictogram-box').innerHTML = buildPictogramHTML('welcome-pic');
+      } catch (err) {
+        showToast('Terjadi kendala saat memuat piktogram.');
+      }
+    });
+  </script>
+</body>
+</html>
